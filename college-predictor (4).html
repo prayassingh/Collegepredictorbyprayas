@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RankCard — College & Rank Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A4A;
+    --ink-2:#22345C;
+    --paper:#F7F3E9;
+    --paper-2:#EFE8D8;
+    --seal:#B5321E;
+    --gold:#C9A227;
+    --slate:#4A5568;
+    --success:#2F6B4F;
+    --line:#D8CFB8;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:0;}
+  .app{
+    background-color:var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(27,42,74,0.08) 1px, transparent 0),
+      repeating-linear-gradient(135deg, rgba(197,162,39,0.07) 0px, rgba(197,162,39,0.07) 1px, transparent 1px, transparent 26px);
+    background-size:22px 22px, auto;
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    position:relative;
+  }
+  h1,h2,h3,.display{
+    font-family:'Zilla Slab',serif;
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:var(--ink);
+    color:var(--paper);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 28px;
+    border-bottom:3px solid var(--gold);
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:30px;height:30px;border:2px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono';font-size:11px;font-weight:600;color:var(--gold);
+    transform:rotate(0deg);
+  }
+  .brand-name{font-family:'Zilla Slab';font-weight:700;font-size:19px;letter-spacing:0.02em;}
+  .brand-name span{color:var(--gold);}
+  .nav-links{display:flex;gap:26px;}
+  .nav-links a{
+    color:var(--paper);text-decoration:none;font-size:13.5px;
+    font-weight:500;letter-spacing:0.03em;text-transform:uppercase;
+    opacity:0.85;border-bottom:2px solid transparent;padding-bottom:3px;
+  }
+  .nav-links a:hover{opacity:1;border-bottom-color:var(--gold);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;
+    padding:64px 28px 56px;max-width:1180px;margin:0 auto;
+    align-items:center;
+    isolation:isolate;
+  }
+  .hero::before{
+    content:'';position:absolute;top:-60px;right:-80px;width:480px;height:480px;
+    background:radial-gradient(circle, rgba(197,162,39,0.20) 0%, rgba(197,162,39,0) 70%);
+    z-index:-1;pointer-events:none;
+  }
+  .hero::after{
+    content:'RANKCARD';position:absolute;left:-40px;bottom:-10px;
+    font-family:'Zilla Slab';font-weight:700;font-size:120px;letter-spacing:0.02em;
+    color:var(--ink);opacity:0.035;z-index:-1;pointer-events:none;white-space:nowrap;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono';font-size:12px;letter-spacing:0.12em;
+    text-transform:uppercase;color:var(--seal);font-weight:600;
+    display:flex;align-items:center;gap:8px;margin-bottom:14px;
+  }
+  .eyebrow::before{content:'';width:22px;height:2px;background:var(--seal);}
+  .hero h1{
+    font-size:44px;line-height:1.08;margin:0 0 18px;color:var(--ink);
+  }
+  .hero p.lead{
+    font-size:16.5px;line-height:1.6;color:var(--slate);max-width:46ch;margin:0 0 26px;
+  }
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    font-family:'Inter';font-weight:600;font-size:14px;
+    padding:13px 24px;border-radius:var(--radius);border:2px solid var(--ink);
+    cursor:pointer;text-decoration:none;display:inline-block;
+    transition:transform .12s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{background:var(--ink);color:var(--paper);}
+  .btn-primary:hover{background:var(--ink-2);}
+  .btn-ghost{background:transparent;color:var(--ink);}
+  .btn-ghost:hover{background:var(--paper-2);}
+
+  /* Admit card visual - signature element */
+  .admit-card{
+    background:#fffdf8;
+    border:1.5px solid var(--ink);
+    border-radius:4px;
+    padding:22px 22px 18px;
+    position:relative;
+    box-shadow:6px 6px 0 var(--ink-2);
+  }
+  .admit-card::before{
+    content:'SAMPLE';
+    position:absolute;top:38%;left:50%;
+    transform:translate(-50%,-50%) rotate(-18deg);
+    font-family:'Zilla Slab';font-weight:700;font-size:42px;
+    color:var(--seal);opacity:0.13;letter-spacing:0.08em;
+    pointer-events:none;
+  }
+  .admit-card-top{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    border-bottom:1.5px dashed var(--line);padding-bottom:12px;margin-bottom:14px;
+  }
+  .admit-card-top .label{
+    font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:0.08em;
+    color:var(--slate);text-transform:uppercase;
+  }
+  .admit-card-top .title{font-family:'Zilla Slab';font-weight:700;font-size:15px;margin-top:2px;}
+  .seal-mark{
+    width:46px;height:46px;border-radius:50%;border:2px solid var(--seal);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono';font-size:9px;color:var(--seal);text-align:center;
+    line-height:1.15;font-weight:600;
+  }
+  .admit-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dotted var(--line);font-size:13px;}
+  .admit-row .k{color:var(--slate);}
+  .admit-row .v{font-family:'IBM Plex Mono';font-weight:500;}
+  .barcode{
+    margin-top:14px;height:34px;
+    background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px);
+    opacity:0.85;
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{padding:64px 28px;max-width:1180px;margin:0 auto;}
+  .section-head{margin-bottom:34px;}
+  .section-head .eyebrow{margin-bottom:8px;}
+  .section-head h2{font-size:30px;margin:0 0 8px;}
+  .section-head p{color:var(--slate);font-size:15px;max-width:60ch;margin:0;}
+
+  /* ---------- DISCLAIMER BANNER ---------- */
+  .disclaimer{
+    background:#FBF0E4;border:1px solid var(--gold);border-left:5px solid var(--seal);
+    padding:14px 18px;font-size:13px;color:var(--ink-2);border-radius:2px;
+    max-width:1180px;margin:0 auto;line-height:1.55;
+  }
+  .disclaimer strong{color:var(--seal);}
+
+  /* ---------- PREDICTOR ---------- */
+  .tabs{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:28px;border-bottom:2px solid var(--ink);}
+  .tab-btn{
+    font-family:'IBM Plex Mono';font-size:12.5px;font-weight:600;letter-spacing:0.04em;
+    text-transform:uppercase;background:var(--paper-2);color:var(--slate);
+    border:none;border-top:2px solid var(--line);border-left:2px solid var(--line);
+    border-right:2px solid var(--line);padding:11px 20px;cursor:pointer;
+    border-radius:3px 3px 0 0;margin-bottom:-2px;
+  }
+  .tab-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  .predictor-grid{display:grid;grid-template-columns:340px 1fr;gap:32px;}
+  @media (max-width:820px){.predictor-grid{grid-template-columns:1fr;} .hero{grid-template-columns:1fr;}}
+
+  .form-card{
+    background:#fffdf8;border:1.5px solid var(--ink);border-radius:4px;
+    padding:22px;height:fit-content;
+  }
+  .form-card h3{margin:0 0 4px;font-size:17px;}
+  .form-card .sub{font-size:12.5px;color:var(--slate);margin:0 0 18px;}
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-family:'IBM Plex Mono';font-size:11px;text-transform:uppercase;
+    letter-spacing:0.06em;color:var(--slate);margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%;padding:11px 12px;border:1.5px solid var(--ink);border-radius:2px;
+    font-family:'IBM Plex Mono';font-size:14px;background:#fff;color:var(--ink);
+  }
+  .field input:focus, .field select:focus{outline:3px solid var(--gold);outline-offset:0;}
+  .predict-btn{width:100%;padding:13px;font-size:13.5px;}
+  .err{color:var(--seal);font-size:12px;margin-top:6px;display:none;}
+
+  .results-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .results-head h3{margin:0;font-size:16px;}
+  .results-count{font-family:'IBM Plex Mono';font-size:12px;color:var(--slate);}
+  .empty-state{
+    border:1.5px dashed var(--line);border-radius:4px;padding:40px 20px;text-align:center;color:var(--slate);
+  }
+  .empty-state .glyph{font-size:26px;margin-bottom:8px;}
+
+  .result-row{
+    display:grid;grid-template-columns:56px 1fr auto auto;gap:14px;align-items:center;
+    background:#fffdf8;border:1px solid var(--line);border-left:4px solid var(--ink);
+    border-radius:3px;padding:14px 16px;margin-bottom:10px;
+  }
+  .result-row.tier-safe{border-left-color:var(--success);}
+  .result-row.tier-moderate{border-left-color:var(--gold);}
+  .result-row.tier-dream{border-left-color:var(--seal);}
+  .rank-badge{
+    font-family:'IBM Plex Mono';font-size:11px;font-weight:600;text-align:center;
+    padding:6px 4px;border-radius:2px;background:var(--paper-2);color:var(--ink);
+  }
+  .rr-main .college{font-family:'Zilla Slab';font-weight:700;font-size:14.5px;}
+  .rr-main .branch{font-size:12.5px;color:var(--slate);margin-top:2px;}
+  .rr-close{font-family:'IBM Plex Mono';font-size:12px;text-align:right;color:var(--slate);}
+  .rr-close b{display:block;color:var(--ink);font-size:14px;}
+  .tier-pill{
+    font-family:'IBM Plex Mono';font-size:10px;text-transform:uppercase;letter-spacing:0.05em;
+    padding:4px 9px;border-radius:12px;font-weight:600;white-space:nowrap;
+  }
+  .tier-safe .tier-pill{background:#E4F1EA;color:var(--success);}
+  .tier-moderate .tier-pill{background:#FBF0D6;color:#8A6D0E;}
+  .tier-dream .tier-pill{background:#F8E3DE;color:var(--seal);}
+
+  @keyframes rowIn{
+    from{opacity:0;transform:translateY(8px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  .result-row{animation:rowIn .35s ease both;}
+
+  /* ---------- RANK METER (signature interactive element) ---------- */
+  .rank-meter{
+    background:#fffdf8;border:1.5px solid var(--ink);border-radius:4px;
+    padding:18px 20px 22px;margin-bottom:22px;
+  }
+  .rank-meter .rm-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+  .rank-meter .rm-head .label{font-family:'IBM Plex Mono';font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);}
+  .rank-meter .rm-head .value{font-family:'Zilla Slab';font-weight:700;font-size:15px;}
+  .rm-track{
+    position:relative;height:10px;border-radius:6px;
+    background:linear-gradient(90deg,var(--seal) 0%, var(--gold) 50%, var(--success) 100%);
+    margin:10px 0 8px;
+  }
+  .rm-marker{
+    position:absolute;top:-9px;width:2px;height:28px;background:var(--ink);
+    transform:translateX(-50%);
+  }
+  .rm-marker::after{
+    content:attr(data-tag);
+    position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+    font-family:'IBM Plex Mono';font-size:10px;font-weight:600;
+    background:var(--ink);color:var(--paper);padding:2px 6px;border-radius:2px;
+    white-space:nowrap;
+  }
+  .rm-ends{display:flex;justify-content:space-between;font-family:'IBM Plex Mono';font-size:10.5px;color:var(--slate);}
+
+  /* ---------- JUST MISSED ---------- */
+  .just-missed{margin-top:26px;}
+  .just-missed summary{
+    cursor:pointer;font-family:'IBM Plex Mono';font-size:12px;text-transform:uppercase;
+    letter-spacing:0.05em;color:var(--slate);padding:10px 0;border-top:1.5px dashed var(--line);
+  }
+  .just-missed summary:hover{color:var(--ink);}
+  .jm-row{
+    display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;
+    padding:11px 14px;border:1px dashed var(--line);border-radius:3px;margin-bottom:8px;
+    background:#FAF7EF;opacity:0.9;
+  }
+  .jm-row .college{font-family:'Zilla Slab';font-weight:700;font-size:13.5px;}
+  .jm-row .branch{font-size:12px;color:var(--slate);margin-top:1px;}
+  .jm-row .gap{font-family:'IBM Plex Mono';font-size:11px;color:var(--seal);text-align:right;}
+
+  /* ---------- SCAN LOADING STATE ---------- */
+  .predict-btn.scanning{position:relative;color:transparent;}
+  .predict-btn.scanning::after{
+    content:'';position:absolute;inset:0;margin:auto;width:70%;height:10px;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 2px,transparent 2px 5px);
+    animation:scanMove 0.7s linear infinite;
+  }
+  @keyframes scanMove{
+    0%{background-position-x:0;}
+    100%{background-position-x:14px;}
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about-wrap{display:grid;grid-template-columns:280px 1fr;gap:36px;align-items:start;}
+  @media (max-width:700px){.about-wrap{grid-template-columns:1fr;}}
+  .id-card{
+    background:var(--ink);color:var(--paper);border-radius:6px;padding:22px;
+    border:2px solid var(--gold);position:relative;
+  }
+  .id-card .tag{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:0.1em;color:var(--gold);text-transform:uppercase;}
+  .id-photo{
+    width:64px;height:64px;border-radius:50%;background:var(--gold);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;font-family:'Zilla Slab';
+    font-weight:700;font-size:22px;margin:14px 0 12px;
+  }
+  .id-card h3{margin:0 0 2px;font-size:19px;}
+  .id-card .role{font-size:12.5px;color:#CBD5E1;margin-bottom:16px;}
+  .id-card .id-row{font-family:'IBM Plex Mono';font-size:12px;display:flex;justify-content:space-between;padding:6px 0;border-top:1px dashed rgba(247,243,233,0.25);}
+  .id-card a{color:var(--gold);text-decoration:none;}
+  .id-card a:hover{text-decoration:underline;}
+
+  .about-copy p{font-size:15px;line-height:1.7;color:var(--ink-2);margin:0 0 14px;}
+  .about-copy h3{font-size:16px;margin:22px 0 8px;}
+  .about-copy ul{margin:0;padding-left:18px;color:var(--slate);font-size:14px;line-height:1.8;}
+
+  footer{
+    background:var(--ink);color:var(--paper);padding:30px 28px;text-align:center;
+    font-size:12.5px;letter-spacing:0.02em;
+  }
+  footer a{color:var(--gold);}
+  footer .fine{opacity:0.7;margin-top:6px;font-size:11.5px;}
+
+  /* ---------- TICKET-STUB DIVIDER ---------- */
+  .ticket-divider{
+    position:relative;max-width:1180px;margin:0 auto;
+    border-top:2px dashed var(--ink);opacity:0.55;
+  }
+  .ticket-divider::before,.ticket-divider::after{
+    content:'';position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;
+    background:var(--paper);border:2px dashed var(--ink);
+  }
+  .ticket-divider::before{left:-11px;}
+  .ticket-divider::after{right:-11px;}
+
+  /* ---------- SCROLL REVEAL ---------- */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{transition:none;opacity:1;transform:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <nav>
+    <div class="brand">
+      <div class="brand-mark">RC</div>
+      <div class="brand-name">Rank<span>Card</span></div>
+    </div>
+    <div class="nav-links">
+      <a href="#predictor">Predictor</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Counselling Season, Simplified</div>
+      <h1>Know where your rank<br>can actually take you.</h1>
+      <p class="lead">Enter your rank for Engineering (JEE Main), Medical (NEET UG), CUET UG, or COMEDK — and get an instant, organised list of colleges and branches to help plan your choice filling.</p>
+      <div class="cta-row">
+        <a href="#predictor" class="btn btn-primary">Start Predicting →</a>
+        <a href="#about" class="btn btn-ghost">About this project</a>
+      </div>
+    </div>
+    <div class="admit-card reveal">
+      <div class="admit-card-top">
+        <div>
+          <div class="label">Rank Card Preview</div>
+          <div class="title">Provisional College Estimate</div>
+        </div>
+        <div class="seal-mark">EST.<br>2026</div>
+      </div>
+      <div class="admit-row"><span class="k">Exam</span><span class="v">JEE MAIN</span></div>
+      <div class="admit-row"><span class="k">Category</span><span class="v">GENERAL</span></div>
+      <div class="admit-row"><span class="k">Rank (CRL)</span><span class="v">18,450</span></div>
+      <div class="admit-row"><span class="k">Likely Tier</span><span class="v">MODERATE</span></div>
+      <div class="barcode"></div>
+    </div>
+  </section>
+
+  <div class="ticket-divider"></div>
+
+  <div class="disclaimer">
+    <strong>Please note:</strong> Closing ranks here now span typical first-round to final-round (last round) patterns — including NITs, IIITs, and GFTIs that historically fill up to much higher ranks by the last round. These are still reference/indicative figures built from publicly known trends, not scraped verbatim from official JoSAA, MCC, CUET, or COMEDK records, which change every year and every round. Always cross-check with official counselling websites before filling your final choices.
+  </div>
+
+  <div class="ticket-divider" style="margin-top:40px;"></div>
+
+  <!-- PREDICTOR -->
+  <section class="section" id="predictor">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Predictor</div>
+      <h2>Find your best-fit colleges</h2>
+      <p>Choose your exam, enter your rank and category, and get a ranked shortlist split into Safe, Moderate, and Dream picks.</p>
+    </div>
+
+    <div class="tabs" id="tabBar"></div>
+    <div class="predictor-grid">
+      <div class="form-card reveal">
+        <h3 id="formTitle">Engineering</h3>
+        <p class="sub" id="formSub">Based on JEE Main All-India Rank</p>
+
+        <div class="field">
+          <label id="rankLabel">Rank</label>
+          <input type="number" id="rankInput" placeholder="e.g. 15000" min="1">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="categoryInput"></select>
+        </div>
+        <button class="btn btn-primary predict-btn" id="predictBtn">Predict My Colleges</button>
+        <div class="err" id="errMsg">Please enter a valid rank first.</div>
+      </div>
+
+      <div>
+        <div class="rank-meter" id="rankMeter" style="display:none;">
+          <div class="rm-head">
+            <span class="label">Where your rank stands</span>
+            <span class="value" id="rmValue"></span>
+          </div>
+          <div class="rm-track">
+            <div class="rm-marker" id="rmMarker" data-tag=""></div>
+          </div>
+          <div class="rm-ends">
+            <span id="rmLeft">Toughest colleges</span>
+            <span id="rmRight">Easier colleges</span>
+          </div>
+        </div>
+
+        <div class="results-head">
+          <h3>Results</h3>
+          <div class="results-count" id="resultsCount"></div>
+        </div>
+        <div id="resultsArea">
+          <div class="empty-state">
+            <div class="glyph">◇</div>
+            Enter your rank and hit predict to see your shortlist.
+          </div>
+        </div>
+
+        <details class="just-missed" id="justMissedWrap" style="display:none;">
+          <summary id="jmSummary">Just missed — colleges close to your rank</summary>
+          <div id="jmArea"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="section-head reveal">
+      <div class="eyebrow">About</div>
+      <h2>Who built this</h2>
+    </div>
+    <div class="about-wrap">
+      <div class="id-card reveal">
+        <div class="tag">Creator ID</div>
+        <div class="id-photo">PS</div>
+        <h3>Prayas Singh</h3>
+        <div class="role">Creator &amp; Developer, RankCard</div>
+        <div class="id-row"><span>Email</span><a href="mailto:prayaskumarsingh93@gmail.com">prayaskumarsingh93@gmail.com</a></div>
+        <div class="id-row"><span>Project</span><span>College Predictor</span></div>
+      </div>
+      <div class="about-copy">
+        <p>Hi, I'm Prayas Singh. Every year, lakhs of students sit through JEE, NEET, CUET, and COMEDK counselling not knowing which colleges are realistically within reach — I built RankCard to make that first, most confusing step a little clearer.</p>
+        <p>This site takes a rank and category, and instantly organises a shortlist into Safe, Moderate, and Dream picks, so choice filling feels less like guesswork.</p>
+        <h3 id="contact">Get in touch</h3>
+        <ul>
+          <li>Email: <a href="mailto:prayaskumarsingh93@gmail.com" style="color:var(--seal)">prayaskumarsingh93@gmail.com</a></li>
+          <li>Have real, up-to-date cutoff data or feedback? Reach out — this project is meant to grow with better data.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>RankCard — built by Prayas Singh · <a href="mailto:prayaskumarsingh93@gmail.com">prayaskumarsingh93@gmail.com</a></div>
+    <div class="fine">Sample data for demonstration only. Not affiliated with JoSAA, MCC, NTA, CUET, or COMEDK.</div>
+  </footer>
+</div>
+
+<script>
+/* ---------------- SAMPLE DATA (illustrative only) ---------------- */
+const DATA = {
+  engineering: {
+    label: 'Engineering',
+    sub: 'Based on JEE Main All-India Rank (CRL) — covers NITs, IIITs & GFTIs across last-round (final round) rank ranges',
+    rankLabel: 'JEE Main Rank (CRL)',
+    categories: ['General','EWS','OBC-NCL','SC','ST'],
+    rows: [
+      {college:'IIT Delhi', branch:'Computer Science & Engg', category:'General', closing:1200},
+      {college:'IIT Bombay', branch:'Electrical Engineering', category:'General', closing:2400},
+      {college:'NIT Trichy', branch:'Computer Science & Engg', category:'General', closing:3200},
+      {college:'NIT Warangal', branch:'Mechanical Engineering', category:'General', closing:9800},
+      {college:'IIIT Hyderabad', branch:'Computer Science & Engg', category:'General', closing:2600},
+      {college:'DTU Delhi', branch:'Information Technology', category:'General', closing:6200},
+      {college:'NSUT Delhi', branch:'Computer Science & Engg', category:'General', closing:5400},
+      {college:'NIT Surathkal', branch:'Electronics & Comm.', category:'General', closing:11500},
+      {college:'VNIT Nagpur', branch:'Civil Engineering', category:'General', closing:24000},
+      {college:'NIT Rourkela', branch:'Mechanical Engineering', category:'General', closing:19500},
+      {college:'MNIT Jaipur', branch:'Computer Science & Engg', category:'General', closing:8700},
+      {college:'IIIT Delhi', branch:'Computer Science & Engg', category:'General', closing:4100},
+      {college:'NIT Trichy', branch:'Mechanical Engineering', category:'OBC-NCL', closing:14200},
+      {college:'NIT Warangal', branch:'Computer Science & Engg', category:'OBC-NCL', closing:6100},
+      {college:'VNIT Nagpur', branch:'Electronics & Comm.', category:'OBC-NCL', closing:15600},
+      {college:'NIT Rourkela', branch:'Computer Science & Engg', category:'EWS', closing:4200},
+      {college:'MNIT Jaipur', branch:'Electrical Engineering', category:'EWS', closing:9600},
+      {college:'NIT Surathkal', branch:'Computer Science & Engg', category:'SC', closing:8800},
+      {college:'NIT Trichy', branch:'Civil Engineering', category:'SC', closing:21000},
+      {college:'VNIT Nagpur', branch:'Mechanical Engineering', category:'ST', closing:31000},
+      {college:'NIT Rourkela', branch:'Electronics & Comm.', category:'ST', closing:26500},
+      {college:'Jadavpur University', branch:'Computer Science & Engg', category:'General', closing:2900},
+      {college:'IIEST Shibpur', branch:'Electronics & Comm.', category:'General', closing:13800},
+      {college:'PEC Chandigarh', branch:'Computer Science & Engg', category:'General', closing:7200},
+      {college:'IIT Kharagpur', branch:'Civil Engineering', category:'General', closing:5900},
+      {college:'IIT Roorkee', branch:'Mechanical Engineering', category:'General', closing:4700},
+      {college:'IIT Guwahati', branch:'Electronics & Comm.', category:'General', closing:3600},
+      {college:'IGDTUW Delhi', branch:'Computer Science & Engg', category:'General', closing:16800},
+      {college:'NIT Kurukshetra', branch:'Electrical Engineering', category:'General', closing:17200},
+      {college:'NIT Allahabad (MNNIT)', branch:'Computer Science & Engg', category:'General', closing:10900},
+      {college:'NIT Bhopal (MANIT)', branch:'Mechanical Engineering', category:'General', closing:28500},
+      {college:'NIT Jalandhar', branch:'Electronics & Comm.', category:'General', closing:22600},
+      {college:'NIT Durgapur', branch:'Civil Engineering', category:'General', closing:38000},
+      {college:'NIT Patna', branch:'Computer Science & Engg', category:'General', closing:20400},
+      {college:'NIT Hamirpur', branch:'Electrical Engineering', category:'General', closing:33500},
+      {college:'NIT Trichy', branch:'Computer Science & Engg', category:'EWS', closing:5100},
+      {college:'NIT Warangal', branch:'Electronics & Comm.', category:'EWS', closing:8300},
+      {college:'MNIT Jaipur', branch:'Civil Engineering', category:'OBC-NCL', closing:18400},
+      {college:'NIT Surathkal', branch:'Mechanical Engineering', category:'OBC-NCL', closing:16700},
+      {college:'NIT Rourkela', branch:'Civil Engineering', category:'SC', closing:29500},
+      {college:'VNIT Nagpur', branch:'Computer Science & Engg', category:'SC', closing:6900},
+      {college:'MNIT Jaipur', branch:'Mechanical Engineering', category:'ST', closing:37500},
+      {college:'NIT Surathkal', branch:'Civil Engineering', category:'ST', closing:41000},
+
+      /* --- Final-round range: NITs/IIITs/GFTIs that fill up to much higher ranks --- */
+      {college:'IIIT Guwahati', branch:'Computer Science & Engg', category:'General', closing:48000},
+      {college:'IIIT Guwahati', branch:'Electronics & Comm.', category:'General', closing:61000},
+      {college:'ABV-IIITM Gwalior', branch:'Information Technology', category:'General', closing:35000},
+      {college:'ABV-IIITM Gwalior', branch:'Electronics & Comm.', category:'General', closing:42000},
+      {college:'IIIT Lucknow', branch:'Information Technology', category:'General', closing:19000},
+      {college:'IIIT Lucknow', branch:'Information Technology', category:'OBC-NCL', closing:24000},
+      {college:'IIIT Lucknow', branch:'Information Technology', category:'EWS', closing:21000},
+      {college:'IIIT Lucknow', branch:'Information Technology', category:'SC', closing:30000},
+      {college:'IIIT Lucknow', branch:'Information Technology', category:'ST', closing:35000},
+      {college:'IIIT Nagpur', branch:'Computer Science & Engg', category:'General', closing:29700},
+      {college:'IIIT Kota', branch:'Electronics & Comm.', category:'General', closing:28300},
+      {college:'IIIT Bhopal', branch:'Computer Science & Engg', category:'General', closing:27900},
+      {college:'IIIT Trichy', branch:'Electronics & Comm.', category:'General', closing:29600},
+      {college:'IIIT Surat', branch:'Electronics & Comm.', category:'General', closing:27100},
+      {college:'IIIT Sonepat', branch:'Information Technology', category:'General', closing:25300},
+      {college:'IIIT Manipur', branch:'Computer Science & Engg', category:'General', closing:68000},
+      {college:'IIIT Una', branch:'Computer Science & Engg', category:'General', closing:85000},
+      {college:'IIIT Una', branch:'Computer Science & Engg', category:'EWS', closing:78000},
+      {college:'IIIT Kalyani', branch:'Computer Science & Engg', category:'General', closing:72000},
+      {college:'IIIT Ranchi', branch:'Computer Science & Engg', category:'General', closing:95000},
+      {college:'NIT Raipur', branch:'Computer Science & Engg', category:'General', closing:52000},
+      {college:'NIT Jalandhar', branch:'Civil Engineering', category:'General', closing:46000},
+      {college:'NIT Agartala', branch:'Computer Science & Engg', category:'General', closing:58000},
+      {college:'NIT Arunachal Pradesh', branch:'Electronics & Comm.', category:'General', closing:72000},
+      {college:'NIT Manipur', branch:'Electrical Engineering', category:'General', closing:91000},
+      {college:'NIT Manipur', branch:'Computer Science & Engg', category:'OBC-NCL', closing:105000},
+      {college:'NIT Meghalaya', branch:'Civil Engineering', category:'General', closing:105000},
+      {college:'NIT Meghalaya', branch:'Electrical Engineering', category:'SC', closing:145000},
+      {college:'NIT Mizoram', branch:'Mechanical Engineering', category:'General', closing:118000},
+      {college:'NIT Nagaland', branch:'Computer Science & Engg', category:'General', closing:82000},
+      {college:'NIT Sikkim', branch:'Electronics & Comm.', category:'General', closing:132000},
+      {college:'NIT Sikkim', branch:'Mechanical Engineering', category:'ST', closing:165000},
+      {college:'NIT Puducherry', branch:'Civil Engineering', category:'General', closing:68000},
+      {college:'NIT Silchar', branch:'Mechanical Engineering', category:'General', closing:45000},
+      {college:'NIT Srinagar', branch:'Chemical Engineering', category:'General', closing:56000},
+      {college:'NIT Jamshedpur', branch:'Metallurgical Engineering', category:'General', closing:63000},
+      {college:'NIT Andhra Pradesh', branch:'Computer Science & Engg', category:'General', closing:44000},
+      {college:'NIT Uttarakhand', branch:'Mechanical Engineering', category:'General', closing:62000},
+      {college:'BIT Mesra, Ranchi', branch:'Computer Science & Engg', category:'General', closing:32000},
+      {college:'BIT Mesra, Ranchi', branch:'Civil Engineering', category:'General', closing:58000},
+      {college:'IIEST Shibpur', branch:'Metallurgical & Materials Engg', category:'General', closing:60000},
+      {college:'Central University of Jammu', branch:'Computer Science & Engg', category:'General', closing:68000},
+      {college:'Central University of Jammu', branch:'Computer Science & Engg', category:'OBC-NCL', closing:92000},
+      {college:'Central University of Jammu', branch:'Electronics & Comm.', category:'General', closing:77000},
+      {college:'IIIT Naya Raipur', branch:'Computer Science & Engg', category:'General', closing:18400},
+      {college:'IIIT Naya Raipur', branch:'Electronics & Comm.', category:'General', closing:27000},
+      {college:'PEC Chandigarh', branch:'Electronics & Comm.', category:'General', closing:45000},
+      {college:'Assam University, Silchar', branch:'Computer Science & Engg', category:'General', closing:68000},
+      {college:'Gurukula Kangri Vishwavidyalaya, Haridwar', branch:'Civil Engineering', category:'General', closing:71000},
+      {college:'Mizoram University, Aizawl', branch:'Electrical Engineering', category:'General', closing:74000},
+      {college:'Tezpur University', branch:'Computer Science & Engg', category:'General', closing:66000},
+      {college:'Shri Mata Vaishno Devi University', branch:'Computer Science & Engg', category:'General', closing:58000},
+    ]
+  },
+  medical: {
+    label: 'Medical',
+    sub: 'Based on NEET UG All-India Rank (AIR)',
+    rankLabel: 'NEET Rank (AIR)',
+    categories: ['General','EWS','OBC','SC','ST'],
+    rows: [
+      {college:'AIIMS Delhi', branch:'MBBS', category:'General', closing:60},
+      {college:'MAMC Delhi', branch:'MBBS', category:'General', closing:850},
+      {college:'AFMC Pune', branch:'MBBS', category:'General', closing:1450},
+      {college:'BHU Varanasi (IMS)', branch:'MBBS', category:'General', closing:2600},
+      {college:'Grant Medical College, Mumbai', branch:'MBBS', category:'General', closing:4200},
+      {college:'Kasturba Medical College, Manipal', branch:'MBBS', category:'General', closing:9800},
+      {college:'JIPMER Puducherry', branch:'MBBS', category:'General', closing:1100},
+      {college:'Lady Hardinge Medical College', branch:'MBBS', category:'General', closing:2300},
+      {college:'Government Medical College, Nagpur', branch:'MBBS', category:'General', closing:15600},
+      {college:'Osmania Medical College', branch:'MBBS', category:'General', closing:12400},
+      {college:'Stanley Medical College, Chennai', branch:'MBBS', category:'General', closing:18700},
+      {college:'Government Medical College, Nagpur', branch:'MBBS', category:'OBC', closing:22000},
+      {college:'BHU Varanasi (IMS)', branch:'MBBS', category:'OBC', closing:6100},
+      {college:'Osmania Medical College', branch:'MBBS', category:'EWS', closing:9700},
+      {college:'Grant Medical College, Mumbai', branch:'MBBS', category:'EWS', closing:7200},
+      {college:'JIPMER Puducherry', branch:'MBBS', category:'SC', closing:5400},
+      {college:'Stanley Medical College, Chennai', branch:'MBBS', category:'SC', closing:26000},
+      {college:'Government Medical College, Nagpur', branch:'MBBS', category:'ST', closing:34000},
+      {college:'Kasturba Medical College, Manipal', branch:'BDS', category:'General', closing:28000},
+      {college:'Maulana Azad Medical College', branch:'MBBS', category:'General', closing:1800},
+      {college:'UCMS Delhi', branch:'MBBS', category:'General', closing:3100},
+      {college:'Seth GS Medical College, Mumbai', branch:'MBBS', category:'General', closing:900},
+      {college:'Government Medical College, Kozhikode', branch:'MBBS', category:'General', closing:6700},
+      {college:'Madras Medical College', branch:'MBBS', category:'General', closing:1600},
+      {college:'Government Medical College, Amritsar', branch:'MBBS', category:'General', closing:8900},
+      {college:'SMS Medical College, Jaipur', branch:'MBBS', category:'General', closing:5200},
+      {college:'Government Medical College, Patiala', branch:'MBBS', category:'General', closing:19500},
+      {college:'RIMS Ranchi', branch:'MBBS', category:'General', closing:23800},
+      {college:'Government Medical College, Kozhikode', branch:'MBBS', category:'OBC', closing:13200},
+      {college:'SMS Medical College, Jaipur', branch:'MBBS', category:'OBC', closing:10800},
+      {college:'Madras Medical College', branch:'MBBS', category:'EWS', closing:3900},
+      {college:'UCMS Delhi', branch:'MBBS', category:'EWS', closing:6400},
+      {college:'RIMS Ranchi', branch:'MBBS', category:'SC', closing:31000},
+      {college:'Government Medical College, Amritsar', branch:'MBBS', category:'SC', closing:17600},
+      {college:'Government Medical College, Patiala', branch:'MBBS', category:'ST', closing:38500},
+      {college:'Patna Medical College', branch:'MBBS', category:'General', closing:42000},
+      {college:'Darbhanga Medical College', branch:'MBBS', category:'General', closing:58000},
+      {college:'Government Medical College, Surat', branch:'MBBS', category:'General', closing:39000},
+      {college:'Government Medical College, Jammu', branch:'MBBS', category:'General', closing:47000},
+      {college:'Government Medical College, Srinagar', branch:'MBBS', category:'General', closing:51000},
+      {college:'Gandhi Medical College, Bhopal', branch:'MBBS', category:'OBC', closing:63000},
+      {college:'Government Medical College, Bharatpur', branch:'MBBS', category:'General', closing:68000},
+      {college:'Government Medical College, Ambedkar Nagar', branch:'MBBS', category:'General', closing:82000},
+      {college:'Kalinga Institute of Medical Sciences', branch:'MBBS', category:'General', closing:120000},
+      {college:'SRM Medical College', branch:'MBBS', category:'General', closing:145000},
+      {college:'Saveetha Medical College', branch:'MBBS', category:'General', closing:180000},
+      {college:'Government Medical College, Thiruvananthapuram', branch:'MBBS', category:'General', closing:5300},
+      {college:'Government Medical College, Kottayam', branch:'MBBS', category:'General', closing:6900},
+      {college:'Government Medical College, Vijayawada (Siddhartha)', branch:'MBBS', category:'General', closing:8700},
+      {college:'Government Medical College, Miraj', branch:'MBBS', category:'General', closing:11400},
+      {college:'Government Medical College, Aurangabad', branch:'MBBS', category:'General', closing:14200},
+      {college:'Government Medical College, Kota', branch:'MBBS', category:'General', closing:16800},
+      {college:'Government Medical College, Bikaner (SP Medical College)', branch:'MBBS', category:'General', closing:20500},
+      {college:'Government Medical College, Indore (MGM)', branch:'MBBS', category:'General', closing:23600},
+      {college:'Government Medical College, Rewa', branch:'MBBS', category:'General', closing:27300},
+      {college:'Government Medical College, Jabalpur', branch:'MBBS', category:'General', closing:30800},
+      {college:'Government Medical College, Muzaffarpur (SKMCH)', branch:'MBBS', category:'General', closing:35400},
+      {college:'Government Medical College, Bettiah', branch:'MBBS', category:'General', closing:39900},
+      {college:'Government Medical College, Anantapur', branch:'MBBS', category:'General', closing:44700},
+      {college:'Government Medical College, Ongole', branch:'MBBS', category:'General', closing:49500},
+      {college:'Government Medical College, Chandrapur', branch:'MBBS', category:'General', closing:53200},
+      {college:'Government Medical College, Latur', branch:'MBBS', category:'General', closing:57900},
+      {college:'Government Medical College, Bastar', branch:'MBBS', category:'General', closing:62400},
+      {college:'Government Medical College, Ambikapur', branch:'MBBS', category:'General', closing:66800},
+      {college:'Government Medical College, Firozabad', branch:'MBBS', category:'General', closing:71500},
+      {college:'Government Medical College, Badaun', branch:'MBBS', category:'General', closing:76300},
+      {college:'Government Medical College, Alwar', branch:'MBBS', category:'General', closing:59600},
+      {college:'Government Medical College, Barmer', branch:'MBBS', category:'General', closing:64100},
+      {college:'Government Medical College, Rajouri', branch:'MBBS', category:'General', closing:69300},
+      {college:'Government Medical College, Nizamabad', branch:'MBBS', category:'General', closing:73800},
+      {college:'Government Medical College, Vizianagaram', branch:'MBBS', category:'General', closing:80200},
+      {college:'Government Medical College, Nandurbar', branch:'MBBS', category:'General', closing:87400},
+      {college:'Hamdard Institute of Medical Sciences', branch:'MBBS', category:'General', closing:98000},
+      {college:'Sri Ramachandra Medical College', branch:'MBBS', category:'General', closing:135000},
+      {college:'Jawaharlal Nehru Medical College, Belagavi', branch:'MBBS', category:'General', closing:160000},
+    ]
+  },
+  cuet: {
+    label: 'CUET UG',
+    sub: 'Based on CUET UG merit rank for central universities',
+    rankLabel: 'CUET Merit Rank',
+    categories: ['General','OBC','SC','ST','EWS'],
+    rows: [
+      {college:'Delhi University (Hindu College)', branch:'B.A. Economics (Hons)', category:'General', closing:1500},
+      {college:'Delhi University (Miranda House)', branch:'B.Com (Hons)', category:'General', closing:2200},
+      {college:'Banaras Hindu University', branch:'B.Sc Physics (Hons)', category:'General', closing:5400},
+      {college:'Jamia Millia Islamia', branch:'B.A. English (Hons)', category:'General', closing:3800},
+      {college:'Central University of Rajasthan', branch:'B.Sc Chemistry', category:'General', closing:9800},
+      {college:'Delhi University (Ramjas College)', branch:'B.A. Political Science', category:'General', closing:4600},
+      {college:'University of Hyderabad', branch:'B.A. Sociology', category:'General', closing:6700},
+      {college:'Central University of Punjab', branch:'B.Sc Mathematics', category:'General', closing:11200},
+      {college:'Banaras Hindu University', branch:'B.Com (Hons)', category:'OBC', closing:9600},
+      {college:'Delhi University (Hindu College)', branch:'B.A. History (Hons)', category:'OBC', closing:6100},
+      {college:'Jamia Millia Islamia', branch:'B.Sc Physics', category:'EWS', closing:7300},
+      {college:'Central University of Rajasthan', branch:'B.A. English', category:'SC', closing:14500},
+      {college:'University of Hyderabad', branch:'B.Sc Chemistry', category:'SC', closing:16800},
+      {college:'Central University of Punjab', branch:'B.A. Economics', category:'ST', closing:19200},
+      {college:'Delhi University (Miranda House)', branch:'B.A. Psychology (Hons)', category:'General', closing:1200},
+      {college:'Central University of Jharkhand', branch:'B.A. Programme', category:'General', closing:42000},
+      {college:'Central University of Haryana', branch:'B.Sc Programme', category:'General', closing:58000},
+      {college:'Central University of South Bihar', branch:'B.A. English', category:'General', closing:51000},
+      {college:'Central University of Kashmir', branch:'B.A. Political Science', category:'General', closing:47000},
+      {college:'Mahatma Gandhi Central University, Bihar', branch:'B.A. Programme', category:'General', closing:63000},
+      {college:'Central University of Gujarat', branch:'B.Sc Programme', category:'General', closing:55000},
+      {college:'Delhi University (Kirori Mal College)', branch:'B.A. English (Hons)', category:'General', closing:2800},
+      {college:'Delhi University (SRCC)', branch:'B.Com (Hons)', category:'General', closing:800},
+      {college:'Delhi University (Hansraj College)', branch:'B.Sc Chemistry (Hons)', category:'General', closing:3400},
+      {college:'Banaras Hindu University', branch:'B.A. Hindi (Hons)', category:'General', closing:7800},
+      {college:'Jamia Millia Islamia', branch:'B.A. Mass Comm', category:'General', closing:5200},
+      {college:'University of Hyderabad', branch:'B.Sc Mathematics', category:'General', closing:9100},
+      {college:'Central University of Punjab', branch:'B.A. English', category:'General', closing:13400},
+      {college:'Central University of Rajasthan', branch:'B.Sc Zoology', category:'General', closing:16700},
+      {college:'Central University of Kerala', branch:'B.A. Economics', category:'General', closing:19800},
+      {college:'Central University of Odisha', branch:'B.Sc Chemistry', category:'General', closing:24500},
+      {college:'Central University of Tamil Nadu', branch:'B.A. Political Science', category:'General', closing:28900},
+      {college:'Central University of Himachal Pradesh', branch:'B.Sc Physics', category:'General', closing:33200},
+      {college:'Central University of Karnataka', branch:'B.A. Sociology', category:'General', closing:37600},
+      {college:'Central University of Andhra Pradesh', branch:'B.Sc Botany', category:'General', closing:22300},
+      {college:'Central University of Haryana', branch:'B.A. History', category:'General', closing:26700},
+      {college:'Central University of Jharkhand', branch:'B.Sc Mathematics', category:'General', closing:31500},
+      {college:'Central University of Kashmir', branch:'B.Sc Chemistry', category:'General', closing:36200},
+      {college:'Central University of South Bihar', branch:'B.Sc Physics', category:'General', closing:41800},
+    ]
+  },
+  comedk: {
+    label: 'COMEDK',
+    sub: 'Based on COMEDK UGET rank for Karnataka private engineering colleges',
+    rankLabel: 'COMEDK Rank',
+    categories: ['Karnataka Domicile','Outside Karnataka'],
+    rows: [
+      {college:'R.V. College of Engineering', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:850},
+      {college:'BMS College of Engineering', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:1400},
+      {college:'PES University', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:1100},
+      {college:'M.S. Ramaiah Institute of Technology', branch:'Information Science', category:'Karnataka Domicile', closing:2600},
+      {college:'Dayananda Sagar College of Engg', branch:'Electronics & Comm.', category:'Karnataka Domicile', closing:5200},
+      {college:'BMS College of Engineering', branch:'Mechanical Engineering', category:'Karnataka Domicile', closing:8700},
+      {college:'R.V. College of Engineering', branch:'Electrical Engineering', category:'Karnataka Domicile', closing:4300},
+      {college:'PES University', branch:'Electronics & Comm.', category:'Karnataka Domicile', closing:3100},
+      {college:'M.S. Ramaiah Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:1900},
+      {college:'New Horizon College of Engineering', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:12500},
+      {college:'R.V. College of Engineering', branch:'Computer Science & Engg', category:'Outside Karnataka', closing:1600},
+      {college:'PES University', branch:'Computer Science & Engg', category:'Outside Karnataka', closing:2000},
+      {college:'BMS College of Engineering', branch:'Information Science', category:'Outside Karnataka', closing:3900},
+      {college:'Dayananda Sagar College of Engg', branch:'Computer Science & Engg', category:'Outside Karnataka', closing:6800},
+      {college:'M.S. Ramaiah Institute of Technology', branch:'Mechanical Engineering', category:'Outside Karnataka', closing:11400},
+      {college:'Sir M Visvesvaraya Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:18000},
+      {college:'Nitte Meenakshi Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:22000},
+      {college:'Sapthagiri College of Engineering', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:35000},
+      {college:'Global Academy of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:42000},
+      {college:'East West Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:55000},
+      {college:'CMR Institute of Technology', branch:'Computer Science & Engg', category:'Outside Karnataka', closing:38000},
+      {college:'Acharya Institute of Technology', branch:'Computer Science & Engg', category:'Outside Karnataka', closing:48000},
+      {college:'RNS Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:6200},
+      {college:'BNM Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:7800},
+      {college:'JSS Academy of Technical Education', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:9600},
+      {college:'Bangalore Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:11800},
+      {college:'KLE Technological University', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:14200},
+      {college:'Reva University', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:16900},
+      {college:'Christ University', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:19500},
+      {college:'PES Institute of Technology (EC Campus)', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:23800},
+      {college:'Sri Krishna Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:27400},
+      {college:'AMC Engineering College', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:31700},
+      {college:'Ghousia College of Engineering', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:38400},
+      {college:'HKBK College of Engineering', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:45100},
+      {college:'T John Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:52800},
+      {college:'Sri Krishna Institute of Technology', branch:'Electronics & Comm.', category:'Outside Karnataka', closing:34000},
+      {college:'AMC Engineering College', branch:'Mechanical Engineering', category:'Outside Karnataka', closing:41200},
+      {college:'Vemana Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:47600},
+      {college:'City Engineering College', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:53400},
+      {college:'Vivekananda Institute of Technology', branch:'Computer Science & Engg', category:'Karnataka Domicile', closing:58700},
+      {college:'Sapthagiri College of Engineering', branch:'Electronics & Comm.', category:'Karnataka Domicile', closing:44300},
+      {college:'Global Academy of Technology', branch:'Mechanical Engineering', category:'Karnataka Domicile', closing:49800},
+      {college:'East West Institute of Technology', branch:'Electronics & Comm.', category:'Outside Karnataka', closing:62500},
+    ]
+  }
+};
+
+const order = ['engineering','medical','cuet','comedk'];
+let activeTab = 'engineering';
+
+/* Build tabs */
+const tabBar = document.getElementById('tabBar');
+order.forEach(key=>{
+  const btn = document.createElement('button');
+  btn.className = 'tab-btn' + (key===activeTab ? ' active' : '');
+  btn.textContent = DATA[key].label;
+  btn.dataset.key = key;
+  btn.addEventListener('click', ()=> switchTab(key));
+  tabBar.appendChild(btn);
+});
+
+function switchTab(key){
+  activeTab = key;
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.key === key);
+  });
+  const cfg = DATA[key];
+  document.getElementById('formTitle').textContent = cfg.label;
+  document.getElementById('formSub').textContent = cfg.sub;
+  document.getElementById('rankLabel').textContent = cfg.rankLabel;
+  const catSel = document.getElementById('categoryInput');
+  catSel.innerHTML = '';
+  cfg.categories.forEach(c=>{
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    catSel.appendChild(opt);
+  });
+  document.getElementById('rankInput').value = '';
+  document.getElementById('errMsg').style.display = 'none';
+  document.getElementById('resultsCount').textContent = '';
+  document.getElementById('rankMeter').style.display = 'none';
+  document.getElementById('justMissedWrap').style.display = 'none';
+  document.getElementById('resultsArea').innerHTML = `
+    <div class="empty-state">
+      <div class="glyph">◇</div>
+      Enter your rank and hit predict to see your shortlist.
+    </div>`;
+}
+
+/* A college is genuinely reachable only when its closing rank is
+   equal to or worse (numerically higher) than the student's rank —
+   that is the actual eligibility rule used in real counselling. */
+function classifyTier(rank, closing){
+  const cushion = closing / rank; // how much room above the cutoff
+  if (cushion >= 1.5) return 'safe';
+  if (cushion >= 1.15) return 'moderate';
+  return 'dream';
+}
+
+function renderRankMeter(rankVal, categoryRows){
+  const meter = document.getElementById('rankMeter');
+  if (categoryRows.length === 0){ meter.style.display = 'none'; return; }
+
+  const closings = categoryRows.map(r => r.closing);
+  const min = Math.min(...closings);
+  const max = Math.max(...closings);
+  const clamped = Math.min(Math.max(rankVal, min), max);
+
+  // log scale, since ranks span a wide range
+  const logMin = Math.log(min), logMax = Math.log(max), logVal = Math.log(clamped);
+  let pct = ((logVal - logMin) / (logMax - logMin)) * 100;
+  pct = Math.max(2, Math.min(98, pct));
+
+  meter.style.display = 'block';
+  document.getElementById('rmValue').textContent = 'Rank ' + rankVal.toLocaleString('en-IN');
+  document.getElementById('rmLeft').textContent = 'Toughest (~' + min.toLocaleString('en-IN') + ')';
+  document.getElementById('rmRight').textContent = 'Easiest (~' + max.toLocaleString('en-IN') + ')';
+  const marker = document.getElementById('rmMarker');
+  marker.style.left = pct + '%';
+  marker.dataset.tag = 'You';
+}
+
+function runPrediction(){
+  const rankVal = parseInt(document.getElementById('rankInput').value, 10);
+  const errEl = document.getElementById('errMsg');
+  if (!rankVal || rankVal <= 0){
+    errEl.style.display = 'block';
+    document.getElementById('rankMeter').style.display = 'none';
+    document.getElementById('justMissedWrap').style.display = 'none';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const cfg = DATA[activeTab];
+  const category = document.getElementById('categoryInput').value;
+  const categoryRows = cfg.rows.filter(r => r.category === category);
+
+  renderRankMeter(rankVal, categoryRows);
+
+  // Only colleges the rank genuinely clears — nearest cutoff first,
+  // so the toughest college you can still get is shown at the top.
+  const matches = categoryRows
+    .filter(r => r.closing >= rankVal)
+    .map(r => ({...r, tier: classifyTier(rankVal, r.closing)}))
+    .sort((a,b) => a.closing - b.closing)
+    .slice(0, 20);
+
+  const resultsArea = document.getElementById('resultsArea');
+  const countEl = document.getElementById('resultsCount');
+
+  if (matches.length === 0){
+    countEl.textContent = '';
+    resultsArea.innerHTML = `
+      <div class="empty-state">
+        <div class="glyph">—</div>
+        No colleges in the sample dataset accept this rank &amp; category yet.<br>
+        Try a different category, or check back once more data is added.
+      </div>`;
+  } else {
+    countEl.textContent = matches.length + ' colleges you qualify for';
+    resultsArea.innerHTML = matches.map((m,i)=>`
+      <div class="result-row tier-${m.tier}" style="animation-delay:${i*45}ms">
+        <div class="rank-badge">#${i+1}</div>
+        <div class="rr-main">
+          <div class="college">${m.college}</div>
+          <div class="branch">${m.branch}</div>
+        </div>
+        <div class="rr-close">Closing Rank<b>${m.closing.toLocaleString('en-IN')}</b></div>
+        <div class="tier-pill">${m.tier}</div>
+      </div>
+    `).join('');
+  }
+
+  // Colleges just out of reach — rank fell short, but not by much.
+  // Genuinely useful: tells the student exactly how many ranks to close the gap.
+  const jmWrap = document.getElementById('justMissedWrap');
+  const jmArea = document.getElementById('jmArea');
+  const justMissed = categoryRows
+    .filter(r => r.closing < rankVal && r.closing >= rankVal * 0.75)
+    .sort((a,b) => b.closing - a.closing)
+    .slice(0, 6);
+
+  if (justMissed.length === 0){
+    jmWrap.style.display = 'none';
+  } else {
+    jmWrap.style.display = 'block';
+    document.getElementById('jmSummary').textContent =
+      'Just missed — ' + justMissed.length + ' colleges close to your rank';
+    jmArea.innerHTML = justMissed.map(m => `
+      <div class="jm-row">
+        <div>
+          <div class="college">${m.college}</div>
+          <div class="branch">${m.branch}</div>
+        </div>
+        <div class="gap">Needed ${(rankVal - m.closing).toLocaleString('en-IN')} ranks better</div>
+      </div>
+    `).join('');
+  }
+}
+
+document.getElementById('predictBtn').addEventListener('click', (e)=>{
+  const btn = e.currentTarget;
+  const rankVal = parseInt(document.getElementById('rankInput').value, 10);
+  if (!rankVal || rankVal <= 0){
+    document.getElementById('errMsg').style.display = 'block';
+    return;
+  }
+  btn.classList.add('scanning');
+  btn.disabled = true;
+  setTimeout(()=>{
+    runPrediction();
+    btn.classList.remove('scanning');
+    btn.disabled = false;
+  }, 550);
+});
+
+/* init */
+switchTab('engineering');
+
+/* scroll reveal */
+const revealEls = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window){
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if (entry.isIntersecting){
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el => io.observe(el));
+} else {
+  revealEls.forEach(el => el.classList.add('visible'));
+}
+
+</script>
+</body>
+</html>
